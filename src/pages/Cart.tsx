@@ -3,63 +3,45 @@ import { Link } from 'react-router';
 import { useShop } from '../context/ShopContext';
 import { Trash2, ShoppingBag, ArrowRight, Loader2 } from 'lucide-react';
 import { motion } from 'motion/react';
-import { supabase } from '../lib/supabase';
 import toast from 'react-hot-toast';
 
 export default function Cart() {
   const { cart, removeFromCart, updateCartQuantity, cartTotal, clearCart } = useShop();
   const [isProcessing, setIsProcessing] = useState(false);
 
-  const handleCheckout = async () => {
+  const handleCheckout = () => {
     setIsProcessing(true);
+    
     try {
-      if (supabase) {
-        // Prepare order insertion
-        const { data: orderData, error: orderError } = await supabase
-          .from('orders')
-          .insert([{
-            customer_name: 'Guest Customer', // In real app, prompt for details first
-            customer_email: 'guest@mummyfavour.com',
-            total_amount: cartTotal,
-            status: 'Pending'
-          }])
-          .select()
-          .single();
-
-        if (orderError) throw orderError;
-
-        if (orderData) {
-          const orderItems = cart.map(item => ({
-            order_id: orderData.id,
-            product_id: item.id.startsWith('p') ? null : item.id, // Ensure real UUIDs are passed
-            quantity: item.quantity,
-            unit_price: item.price
-          }));
-          
-          await supabase.from('order_items').insert(orderItems);
-        }
-      }
+      let orderText = "Hello, I want to place an order from your fashion website.\n\nOrder Details:\n\n";
       
-      let orderText = "Hello MummyFavour, I would like to place an order:\n\n";
-      cart.forEach(item => {
-          orderText += `${item.quantity}x ${item.name} `;
-          if (item.selectedSize || item.selectedColor) {
-              orderText += `(`;
-              if (item.selectedSize) orderText += `Size: ${item.selectedSize}`;
-              if (item.selectedSize && item.selectedColor) orderText += `, `;
-              if (item.selectedColor) orderText += `Color: ${item.selectedColor}`;
-              orderText += `) `;
-          }
-          orderText += `- ₦${(item.price * item.quantity).toLocaleString()}\n`;
+      cart.forEach((item, index) => {
+        orderText += `${index + 1}. ${item.name}\n`;
+        if (item.selectedSize || item.selectedColor) {
+          orderText += `Variant: `;
+          if (item.selectedSize) orderText += `Size: ${item.selectedSize} `;
+          if (item.selectedColor) orderText += `Color: ${item.selectedColor}`;
+          orderText += `\n`;
+        }
+        orderText += `Quantity: ${item.quantity}\n`;
+        orderText += `Price: ₦${item.price.toLocaleString()}\n\n`;
       });
-      orderText += `\n*Total: ₦${cartTotal.toLocaleString()}*`;
+      
+      orderText += `Total: ₦${cartTotal.toLocaleString()}\n\n`;
+      orderText += `Please confirm availability.\n\nThank you.`;
 
       const encodedMessage = encodeURIComponent(orderText);
+      
+      // WhatsApp Number
+      const whatsappNumber = import.meta.env.VITE_WHATSAPP_NUMBER || "2347061097275";
+      const whatsappUrl = `https://wa.me/${whatsappNumber}?text=${encodedMessage}`;
+      
+      // Clear cart after redirecting to checkout
       clearCart();
-      window.open(`https://wa.me/2347061097275?text=${encodedMessage}`, '_blank');
-    } catch (e: any) {
-      console.error(e);
-      toast.error('Failed to prepare checkout. Proceeding anyway.');
+      window.open(whatsappUrl, '_blank');
+    } catch (error) {
+      console.error("Error generating WhatsApp message:", error);
+      toast.error('Failed to prepare checkout message.');
     } finally {
       setIsProcessing(false);
     }
@@ -93,9 +75,9 @@ export default function Cart() {
               <motion.div 
                 layout
                 key={item.cartId} 
-                className="bg-white p-4 rounded-2xl flex flex-col sm:flex-row gap-6 border border-gray-100 shadow-sm relative"
+                className="bg-white p-4 rounded-2xl flex flex-row gap-4 sm:gap-6 border border-gray-100 shadow-sm relative"
               >
-                <Link to={`/product/${item.id}`} className="w-full sm:w-32 aspect-square rounded-xl overflow-hidden flex-shrink-0 bg-gray-50">
+                <Link to={`/product/${item.id}`} className="w-24 sm:w-32 aspect-square rounded-xl overflow-hidden flex-shrink-0 bg-gray-50">
                   <img src={item.images[0]} alt={item.name} className="w-full h-full object-cover" />
                 </Link>
                 
@@ -118,7 +100,7 @@ export default function Cart() {
                     </button>
                   </div>
                   
-                  <div className="flex justify-between items-end mt-auto pt-4">
+                  <div className="flex justify-between items-center sm:items-end mt-auto pt-4 flex-wrap gap-2">
                     <div className="flex items-center border border-gray-200 rounded-lg">
                       <button 
                         onClick={() => updateCartQuantity(item.cartId, item.quantity - 1)}

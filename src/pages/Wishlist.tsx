@@ -30,7 +30,7 @@ export default function Wishlist() {
           <Heart className="mr-3 text-[#D63384]" size={28} /> My Wishlist
         </h1>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
           {wishlistedProducts.map((product) => (
             <motion.div 
                layout
@@ -54,9 +54,9 @@ export default function Wishlist() {
                </div>
                <div className="p-5">
                   <Link to={`/product/${product.id}`}>
-                    <h3 className="font-serif text-lg text-[#1E3A8A] font-semibold mb-2 truncate group-hover:text-[#D63384] transition-colors">{product.name}</h3>
+                    <h3 className="font-serif text-sm sm:text-lg text-[#1E3A8A] font-semibold mb-1 sm:mb-2 truncate group-hover:text-[#D63384] transition-colors">{product.name}</h3>
                   </Link>
-                  <p className="text-[#D63384] font-medium">{product.currency}{product.price.toLocaleString()}</p>
+                  <p className="text-xs sm:text-base text-[#D63384] font-medium">{product.currency}{product.price.toLocaleString()}</p>
                </div>
             </motion.div>
           ))}

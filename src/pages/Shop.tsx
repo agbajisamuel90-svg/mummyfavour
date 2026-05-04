@@ -144,7 +144,7 @@ export default function Shop() {
                 }} className="mt-4 text-[#D63384] underline">Clear all filters</button>
               </div>
             ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-3 gap-4 sm:gap-6">
                 {filteredProducts.map((product) => {
                   const isWishlisted = wishlist.includes(product.id);
                   return (
@@ -173,9 +173,9 @@ export default function Shop() {
                       <div className="p-5">
                         <p className="text-xs text-gray-400 uppercase tracking-widest mb-1">{product.category}</p>
                         <Link to={`/product/${product.id}`}>
-                          <h3 className="font-serif text-lg text-[#1E3A8A] font-semibold mb-2 truncate group-hover:text-[#D63384] transition-colors">{product.name}</h3>
+                          <h3 className="font-serif text-sm sm:text-lg text-[#1E3A8A] font-semibold mb-1 sm:mb-2 truncate group-hover:text-[#D63384] transition-colors">{product.name}</h3>
                         </Link>
-                        <p className="text-[#D63384] font-medium">{product.currency}{product.price.toLocaleString()}</p>
+                        <p className="text-xs sm:text-base text-[#D63384] font-medium">{product.currency}{product.price.toLocaleString()}</p>
                       </div>
                     </motion.div>
                   );

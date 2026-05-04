@@ -3,6 +3,7 @@ import { Link } from 'react-router';
 import { motion } from 'motion/react';
 import { useShop } from '../context/ShopContext';
 import { ArrowRight, Star } from 'lucide-react';
+import ProductCard from '../components/ProductCard';
 
 function TypewriterText({ text }: { text: string }) {
   const [displayText, setDisplayText] = useState('');
@@ -112,14 +113,14 @@ export default function Home() {
       </section>
 
       {/* Categories Section */}
-      <section className="py-24 bg-[#F8F9FA]">
+      <section className="py-16 md:py-24 bg-[#F8F9FA]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-16">
             <h2 className="font-serif text-4xl text-[#1E3A8A] font-bold mb-4">Shop by Category</h2>
             <div className="h-1 w-20 bg-[#D4AF37] mx-auto"></div>
           </div>
           
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-8">
             {categories.map((cat, idx) => (
               <motion.div 
                 key={cat.name}
@@ -129,14 +130,16 @@ export default function Home() {
                 transition={{ delay: idx * 0.1 }}
                 className="group cursor-pointer relative overflow-hidden rounded-2xl aspect-[3/4]"
               >
-                <img src={cat.image} alt={cat.name} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent"></div>
-                <div className="absolute bottom-0 left-0 right-0 p-6 flex flex-col items-center">
-                  <h3 className="font-serif text-2xl text-white font-bold mb-2">{cat.name}</h3>
-                  <Link to={`/shop?category=${cat.name}`} className="text-[#D4AF37] opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center text-sm font-medium uppercase tracking-wider">
-                    Explore <ArrowRight size={16} className="ml-2" />
-                  </Link>
-                </div>
+                <Link to={`/shop?category=${cat.name}`} className="block w-full h-full">
+                  <img src={cat.image} alt={cat.name} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent"></div>
+                  <div className="absolute bottom-0 left-0 right-0 p-6 flex flex-col items-center">
+                    <h3 className="font-serif text-2xl text-white font-bold mb-2">{cat.name}</h3>
+                    <span className="text-[#D4AF37] opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center text-sm font-medium uppercase tracking-wider">
+                      Explore <ArrowRight size={16} className="ml-2" />
+                    </span>
+                  </div>
+                </Link>
               </motion.div>
             ))}
           </div>
@@ -156,7 +159,7 @@ export default function Home() {
             </Link>
           </div>
           
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+          <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-8">
             {featuredProducts.map((product) => (
               <ProductCard key={product.id} product={product} />
             ))}
@@ -192,27 +195,5 @@ export default function Home() {
       </section>
       
     </div>
-  );
-}
-
-// Reuseable product card (can move to components later if needed)
-function ProductCard({ product }: { product: any; key?: string | number }) {
-  return (
-    <Link to={`/product/${product.id}`} className="group block">
-      <div className="relative overflow-hidden rounded-xl aspect-[3/4] mb-4 bg-gray-100">
-        <img 
-          src={product.images[0]} 
-          alt={product.name} 
-          className="w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-105" 
-        />
-        {product.isNewArrival && (
-          <div className="absolute top-4 left-4 bg-white px-3 py-1 text-xs font-bold uppercase tracking-wider text-[#1E3A8A] rounded-full shadow-sm">
-            New
-          </div>
-        )}
-      </div>
-      <h3 className="font-serif text-lg text-[#1E3A8A] font-semibold mb-1 truncate">{product.name}</h3>
-      <p className="text-[#D63384] font-medium">{product.currency}{product.price.toLocaleString()}</p>
-    </Link>
   );
 }

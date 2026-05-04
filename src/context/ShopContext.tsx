@@ -202,22 +202,30 @@ export function ShopProvider({ children }: { children: ReactNode }) {
   };
 
   const addToCart = (product: Product, size: string, color: string, quantity: number) => {
+    const existingKey = cart.findIndex(
+      item => item.id === product.id && item.selectedSize === size && item.selectedColor === color
+    );
+    
+    if (existingKey >= 0) {
+      toast.success(`Updated quantity for ${product.name}`);
+    } else {
+      toast.success(`Added ${product.name} to cart`);
+    }
+
     setCart(prev => {
-      const existingKey = prev.findIndex(
+      const idx = prev.findIndex(
         item => item.id === product.id && item.selectedSize === size && item.selectedColor === color
       );
       
-      if (existingKey >= 0) {
+      if (idx >= 0) {
         const newCart = [...prev];
-        newCart[existingKey].quantity += quantity;
-        toast.success(`Updated quantity for ${product.name}`);
+        newCart[idx].quantity += quantity;
         return newCart;
       }
 
-      toast.success(`Added ${product.name} to cart`);
       return [...prev, { 
         ...product, 
-        cartId: `${product.id}-${size}-${color}-${Date.now()}`,
+        cartId: `${product.id}-${size}-${color}-${crypto.randomUUID()}`,
         selectedSize: size, 
         selectedColor: color, 
         quantity 
@@ -236,12 +244,16 @@ export function ShopProvider({ children }: { children: ReactNode }) {
   };
 
   const toggleWishlist = (productId: string) => {
+    if (wishlist.includes(productId)) {
+      toast.success("Removed from wishlist");
+    } else {
+      toast.success("Added to wishlist");
+    }
+    
     setWishlist(prev => {
       if (prev.includes(productId)) {
-        toast.success("Removed from wishlist");
         return prev.filter(id => id !== productId);
       } else {
-        toast.success("Added to wishlist");
         return [...prev, productId];
       }
     });

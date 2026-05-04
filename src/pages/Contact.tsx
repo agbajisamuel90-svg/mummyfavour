@@ -21,7 +21,8 @@ export default function Contact() {
     text += `*Message:*\n${formData.message}`;
 
     const encodedMessage = encodeURIComponent(text);
-    window.open(`https://wa.me/2347061097275?text=${encodedMessage}`, '_blank');
+    const whatsappNumber = import.meta.env.VITE_WHATSAPP_NUMBER || "2347061097275";
+    window.open(`https://wa.me/${whatsappNumber}?text=${encodedMessage}`, '_blank');
   };
 
   return (

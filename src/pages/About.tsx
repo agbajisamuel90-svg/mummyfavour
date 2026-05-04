@@ -31,7 +31,7 @@ export default function About() {
       </section>
 
       {/* Story Section */}
-      <section className="py-24 px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto text-center">
+      <section className="py-16 md:py-24 px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto text-center">
         <h2 className="font-serif text-3xl md:text-4xl text-[#1E3A8A] font-bold mb-10">
           Redefining Nigerian Fashion
         </h2>
